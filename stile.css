@@ -101,8 +101,11 @@ html:not(.tre-d) #titolo { display: none; }
 [data-limbo] #suono { color: rgb(35 30 27 / .55); }
 [data-limbo] #suono:hover { color: rgb(35 30 27); }
 [data-limbo] #suono svg { filter: none; }
-#suono path { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s; }
-#suono[aria-pressed="true"] .barra, #suono[aria-pressed="false"] .onde { opacity: 0; }
+#suono path { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transform-origin: 14px 14px; transition: transform .5s cubic-bezier(.2, .7, .3, 1); }
+/* una corda del pianoforte: pizzicata quando il suono e' acceso, tesa e ferma quando e' spento */
+#suono[aria-pressed="false"] path { transform: scaleY(.01); }      /* a zero esatto il browser non la disegna */
+#suono[aria-pressed="true"] path { animation: pizzico 1.1s linear; }
+@keyframes pizzico { 0% { transform: scaleY(.01); } 10% { transform: scaleY(1.25); } 22% { transform: scaleY(-1.05); } 34% { transform: scaleY(1.1); } 46% { transform: scaleY(-.8); } 58% { transform: scaleY(.9); } 70% { transform: scaleY(-.4); } 84% { transform: scaleY(.85); } 100% { transform: scaleY(1); } }
 
 /* il nome di una stanza compare in cima alla sua corda solo quando si passa sui tasti giusti */
 .tre-d nav { display: block; margin: 0; }
