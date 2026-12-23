@@ -3,7 +3,7 @@
   --nero: #17110c; --avorio: #efe9dc;
   --margine: clamp(20px, 5vw, 72px);
   --lettere: "Segoe UI Variable Display", "Segoe UI", "Avenir Next", Avenir, "Helvetica Neue", Roboto, "Noto Sans", sans-serif;      /* lettere sottili e senza grazie, come gli anelli che invitano a toccare */
-  --vetro: rgb(255 255 255 / .72); --alone: 0 0 1px rgb(16 11 7 / .55), 0 0 9px rgb(16 11 7 / .5);      /* lo stesso bianco trasparente degli anelli; l'alone le tiene leggibili sull'erba chiara */
+  --vetro: rgb(255 255 255 / .72); --velo: rgb(255 255 255 / .5); --alone: 0 0 1px rgb(16 11 7 / .55), 0 0 9px rgb(16 11 7 / .5);      /* lo stesso bianco trasparente degli anelli; l'alone le tiene leggibili sull'erba chiara */
 }
 * { box-sizing: border-box; }
 body { margin: 0; font: 300 18px/1.65 var(--lettere); color: var(--avorio); background: var(--nero); }
@@ -52,10 +52,10 @@ html:not(.tre-d) :is(#scena, #ombra, #attesa, #comandi, #invito, #suono) { displ
 .tre-d:not(.carica) #semplice { display: none; }
 
 #comandi { position: fixed; z-index: 4; left: calc(var(--margine) - 12px); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; }
-#comandi > * { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 350; line-height: 1.2; color: var(--vetro); text-decoration: none; cursor: pointer; text-shadow: var(--alone); }
+#comandi > * { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 300; line-height: 1.2; color: var(--velo); text-decoration: none; cursor: pointer; text-shadow: var(--alone); }
 #comandi > * { transition: color .3s, text-shadow .5s; }
-#comandi > :hover { color: #fff; }
-[data-limbo] #comandi > * { color: rgb(35 30 27 / .72); text-shadow: none; }      /* mentre attorno e' tutto bianco */
+#comandi > :is(:hover, :focus-visible) { color: #fff; }
+[data-limbo] #comandi > * { color: rgb(35 30 27 / .55); text-shadow: none; }      /* mentre attorno e' tutto bianco */
 [data-limbo] #comandi > :hover { color: rgb(35 30 27); }
 #semplice { animation: compare .8s 5s both; }
 @keyframes compare { from { opacity: 0; visibility: hidden; } }
@@ -95,10 +95,13 @@ html:not(.tre-d) #titolo { display: none; }
 .onda { position: fixed; left: -13px; top: -13px; z-index: 9; width: 26px; height: 26px; border: 1.5px solid rgb(255 255 255 / .85); border-radius: 50%; box-shadow: 0 0 0 1px rgb(16 11 7 / .14); pointer-events: none; animation: tocco .8s cubic-bezier(.15, .7, .3, 1) both; }
 @keyframes tocco { from { transform: scale(.6); opacity: 1; } to { transform: scale(3.6); opacity: 0; } }
 
-#suono { position: fixed; z-index: 4; right: calc(var(--margine) - 12px); bottom: max(20px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgb(23 17 12 / .42); color: var(--avorio); cursor: pointer; transition: background .3s; }
-#suono:hover { background: rgb(23 17 12 / .62); }
-#suono path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s; }
-#suono .cassa { fill: currentColor; }
+#suono { position: fixed; z-index: 4; right: calc(var(--margine) - 12px); bottom: max(20px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; color: var(--velo); cursor: pointer; transition: color .3s; }
+#suono svg { filter: drop-shadow(0 0 1px rgb(16 11 7 / .5)) drop-shadow(0 0 5px rgb(16 11 7 / .4)); }
+#suono:is(:hover, :focus-visible) { color: #fff; }
+[data-limbo] #suono { color: rgb(35 30 27 / .55); }
+[data-limbo] #suono:hover { color: rgb(35 30 27); }
+[data-limbo] #suono svg { filter: none; }
+#suono path { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s; }
 #suono[aria-pressed="true"] .barra, #suono[aria-pressed="false"] .onde { opacity: 0; }
 
 /* il nome di una stanza compare in cima alla sua corda solo quando si passa sui tasti giusti */
