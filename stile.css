@@ -1,0 +1,122 @@
+/* Colori presi dalla scena: nero lucido e avorio dei tasti */
+:root {
+  --nero: #17110c; --avorio: #efe9dc;
+  --margine: clamp(20px, 5vw, 72px);
+  --lettere: "Segoe UI Variable Display", "Segoe UI", "Avenir Next", Avenir, "Helvetica Neue", Roboto, "Noto Sans", sans-serif;      /* lettere sottili e senza grazie, come gli anelli che invitano a toccare */
+  --vetro: rgb(255 255 255 / .72); --alone: 0 0 1px rgb(16 11 7 / .55), 0 0 9px rgb(16 11 7 / .5);      /* lo stesso bianco trasparente degli anelli; l'alone le tiene leggibili sull'erba chiara */
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 300 18px/1.65 var(--lettere); color: var(--avorio); background: var(--nero); }
+h1, h2, p { margin: 0; }
+h1 { font-size: 22px; line-height: 1.2; font-weight: 300; }
+h2 { font-size: clamp(40px, 6vw, 68px); line-height: 1.05; font-weight: 200; margin-bottom: .55em; }
+a { color: inherit; }
+h1 a { text-decoration: none; }
+h2:focus { outline: none; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.segnaposto { border: 1px dashed currentColor; padding: .7em 1em; margin-top: 1em; font-style: italic; }
+
+/* pagina semplice, senza 3D */
+header { padding: 28px var(--margine) 0; }
+main { padding: 0 var(--margine) 80px; }
+#senza { margin-top: 1.5em; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 1.5em 0 0; }
+nav a { padding: 8px 0; }
+.stanza { max-width: 36rem; padding-top: 72px; }
+html:not(.tre-d) :is(#scena, #ombra, #attesa, #comandi, #invito, #suono) { display: none; }
+
+/* con il 3D: la scena occupa tutto, il resto ci sta sopra */
+.tre-d body { height: 100dvh; overflow: hidden; }
+.tre-d main { padding: 0; }
+.tre-d #senza { display: none; }
+.tre-d header { position: fixed; z-index: 4; left: var(--margine); top: 24px; padding: 0; opacity: 0; visibility: hidden; transition: opacity .8s, visibility 0s .8s; }
+.tre-d[data-luogo="stanza"] header { opacity: 1; visibility: visible; transition: opacity .8s; }
+.tre-d h1 a { display: inline-block; padding: 10px 0; }
+#scena, #scena canvas { position: fixed; inset: 0; display: block; }
+#scena canvas { touch-action: none; }
+#ombra { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s; background: linear-gradient(90deg, rgb(16 11 7 / .88) 0, rgb(16 11 7 / .74) 34%, rgb(16 11 7 / 0) 62%); }
+[data-luogo="stanza"] #ombra { opacity: 1; }
+
+/* il caricamento copre tutto: una tastiera intera che si accende da sinistra a destra, poi la scena appare gia' pronta */
+#attesa { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: grid; place-items: center; background: var(--nero); visibility: hidden; opacity: 0; transition: opacity 1.5s .3s ease-in-out, visibility 0s 1.8s; }
+.carica #attesa { pointer-events: auto; visibility: visible; opacity: 1; transition: none; }
+#tastiera { position: relative; width: min(560px, 78vw); aspect-ratio: 9; opacity: 0; transition: opacity .5s; }
+.carica #tastiera { opacity: 1; }
+#tastiera i { position: absolute; top: 0; width: calc(100% / 52 - 1px); height: 100%; border-radius: 0 0 1.5px 1.5px; background: var(--avorio); opacity: .13; transition: opacity .5s; }
+#tastiera .nero { z-index: 1; width: 1.15%; height: 63%; margin-left: -.62%; background: var(--nero); opacity: 1; }
+#tastiera .si { opacity: 1; animation: premuto .34s ease-out; }
+@keyframes premuto { 35% { transform: translateY(4%); } }
+.carica :is(nav, #comandi button, #suono) { visibility: hidden; }
+.carica #comandi { z-index: 7; }
+.tre-d:not(.carica) #semplice { display: none; }
+
+#comandi { position: fixed; z-index: 4; left: calc(var(--margine) - 12px); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; }
+#comandi > * { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 17px; font-weight: 350; line-height: 1.2; color: var(--vetro); text-decoration: none; cursor: pointer; text-shadow: var(--alone); }
+#comandi > * { transition: color .3s, text-shadow .5s; }
+#comandi > :hover { color: #fff; }
+[data-limbo] #comandi > * { color: rgb(35 30 27 / .72); text-shadow: none; }      /* mentre attorno e' tutto bianco */
+[data-limbo] #comandi > :hover { color: rgb(35 30 27); }
+#semplice { animation: compare .8s 5s both; }
+@keyframes compare { from { opacity: 0; visibility: hidden; } }
+
+/* il cerchio che invita a toccare: due anelli sottili, il secondo si allarga piano. Compare solo dopo un po' di quiete */
+.cerchio { position: fixed; left: 0; top: 0; z-index: 2; width: 0; height: 0; padding: 0; border: 0; background: none; color: var(--avorio); }
+.cerchio::before, .cerchio::after { content: ""; position: absolute; left: calc(var(--r) * -1); top: calc(var(--r) * -1); width: calc(var(--r) * 2); height: calc(var(--r) * 2); border: 1.5px solid rgb(255 255 255 / .72); border-radius: 50%; background: rgb(255 255 255 / .1); }
+.cerchio::after { background: none; animation: onda 3.2s cubic-bezier(.2, .6, .3, 1) infinite; }
+@keyframes onda { from { transform: scale(1); opacity: .8; } 75%, to { transform: scale(2.3); opacity: 0; } }
+#invito { --r: 13px; opacity: 0; pointer-events: none; transition: opacity 1.4s; }
+#invito.vivo { opacity: 1; pointer-events: auto; cursor: pointer; }
+#invito:focus-visible { opacity: 1; outline: none; }
+#invito:focus-visible::before { border-width: 3px; border-color: #fff; }
+#invito:hover::before { opacity: 0; }
+
+/* lo spartito si raccoglie nella scena; con la tastiera compare questo pulsante */
+#foglio { position: fixed; z-index: 4; left: calc(var(--margine) - 12px); top: 20px; min-height: 44px; padding: 0 12px; border: 0; background: rgb(23 17 12 / .8); font: inherit; font-size: 17px; color: var(--avorio); }
+#dedica { position: fixed; }
+:is(#foglio:not(:focus-visible), #dedica) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+:is([data-luogo="stanza"], [data-luogo="sala"]) #foglio, .carica #foglio, html:not(.tre-d) #foglio { display: none; }
+
+/* in sala i brani sono gli spartiti sul palco: il titolo compare sotto quello sfiorato. Lo stesso elenco si raggiunge con Tab */
+#titolo { position: fixed; left: 0; top: 0; z-index: 2; width: max-content; max-width: 80vw; translate: -50% 0; text-align: center; font-size: 17px; line-height: 1.35; color: rgb(255 255 255 / .82); pointer-events: none; opacity: 0; transition: opacity .35s; text-shadow: var(--alone); }
+#titolo span { display: block; font-size: 14px; opacity: .78; }
+#titolo.vivo { opacity: 1; }
+html:not(.tre-d) #titolo { display: none; }
+#brani { margin: 1em 0 0; padding: 0; list-style: none; }
+.tre-d[data-luogo="sala"] #musica { visibility: visible; opacity: 1; left: calc(var(--margine) - 12px); top: 20px; bottom: auto; width: auto; overflow: visible; transition: none; -webkit-mask: none; mask: none; pointer-events: none; }
+.tre-d[data-luogo="sala"] #musica > div { padding: 0; }
+.tre-d[data-luogo="sala"] #musica :is(h2, .segnaposto) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.tre-d #brani { margin: 0; }
+.tre-d #brani button { position: absolute; min-height: 44px; padding: 0 12px; border: 0; white-space: nowrap; background: rgb(23 17 12 / .8); font: inherit; font-size: 17px; color: var(--avorio); }
+.tre-d #brani button:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* il cursore e' un'immagine preparata da cursore.js */
+.col-mouse * { cursor: inherit !important; }
+.onda { position: fixed; left: -13px; top: -13px; z-index: 9; width: 26px; height: 26px; border: 1.5px solid rgb(255 255 255 / .85); border-radius: 50%; box-shadow: 0 0 0 1px rgb(16 11 7 / .14); pointer-events: none; animation: tocco .8s cubic-bezier(.15, .7, .3, 1) both; }
+@keyframes tocco { from { transform: scale(.6); opacity: 1; } to { transform: scale(3.6); opacity: 0; } }
+
+#suono { position: fixed; z-index: 4; right: calc(var(--margine) - 12px); bottom: max(20px, env(safe-area-inset-bottom)); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgb(23 17 12 / .42); color: var(--avorio); cursor: pointer; transition: background .3s; }
+#suono:hover { background: rgb(23 17 12 / .62); }
+#suono path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: opacity .25s; }
+#suono .cassa { fill: currentColor; }
+#suono[aria-pressed="true"] .barra, #suono[aria-pressed="false"] .onde { opacity: 0; }
+
+/* il nome di una stanza compare in cima alla sua corda solo quando si passa sui tasti giusti */
+.tre-d nav { display: block; margin: 0; }
+.tre-d nav a { position: fixed; left: 0; top: 0; z-index: 2; width: max-content; margin: -44px 0 0; padding: 0; translate: -50% 0; display: flex; align-items: center; min-height: 44px; white-space: nowrap; font-size: clamp(19px, 1.9vw, 27px); line-height: 1; text-decoration: none; color: rgb(255 255 255 / .82); opacity: 0; pointer-events: none; transition: opacity .3s, color .3s; text-shadow: var(--alone); }
+.tre-d nav a.scelta { opacity: 1; pointer-events: auto; }
+.tre-d nav a:hover { color: #fff; }
+.tre-d nav a.accenno { opacity: .8; transition-duration: .7s; }
+
+.tre-d .stanza { position: fixed; left: 0; top: 0; bottom: 0; z-index: 3; width: min(calc(var(--margine) + 34rem), 44vw); max-width: none; padding: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(239 233 220 / .3) transparent; visibility: hidden; opacity: 0; transition: opacity .35s, visibility 0s .35s; -webkit-mask: linear-gradient(transparent 70px, #000 110px calc(100% - 100px), transparent calc(100% - 64px)); mask: linear-gradient(transparent 70px, #000 110px calc(100% - 100px), transparent calc(100% - 64px)); }
+.tre-d .stanza > div { padding: 24vh 24px 120px var(--margine); }
+.tre-d .stanza.aperta { visibility: visible; opacity: 1; transition: opacity .8s .3s; }
+
+@media (max-aspect-ratio: 4/5) {
+  .tre-d .stanza { width: 100%; }
+  .tre-d .stanza > div { padding: 17vh var(--margine) 120px; }
+  #ombra { background: rgb(16 11 7 / .78); }
+  .tre-d nav a { margin-top: -36px; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #semplice { animation: compare .01s 5s both !important; } }

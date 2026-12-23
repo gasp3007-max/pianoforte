@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Giulio</title>
+<link rel="stylesheet" href="./stile.css">
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add(...(new URLSearchParams(location.search).has('semplice') ? ['semplice'] : ['tre-d', 'carica']));</script>
+<script type="importmap">{ "imports": { "three": "./three/three.module.js", "three/addons/": "./three/addons/" } }</script>
+</head>
+<!-- Senza il 3D questa resta una pagina normale: nome, quattro collegamenti, quattro stanze una sotto l'altra. -->
+<body>
+<header><h1><a href="#inizio" id="nome">Giulio</a></h1></header>
+
+<main id="inizio">
+  <p id="senza">Il pianoforte in 3D qui non si può mostrare. Le stanze ci sono tutte.</p>
+
+  <div id="scena" aria-hidden="true"></div>
+  <div id="ombra" aria-hidden="true"></div>
+  <div id="attesa" role="progressbar" aria-label="Caricamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="tastiera"></div></div>
+  <script>for (let n = 0, b = 0; n < 88; n++) { const nero = [1, 4, 6, 9, 11].includes(n % 12), t = document.createElement('i'); t.style.left = b / .52 + '%'; if (nero) t.className = 'nero'; else b++; document.getElementById('tastiera').append(t); }</script>
+  <button id="invito" class="cerchio" aria-label="Apri il pianoforte" hidden></button>
+
+  <button id="foglio"></button>
+  <p id="dedica" aria-live="polite"></p>
+
+  <p id="titolo" aria-hidden="true"></p>
+
+  <nav aria-label="Stanze">
+    <a href="#musica">Musica</a>
+    <a href="#mondi">Mondi</a>
+    <a href="#pensieri">Pensieri</a>
+    <a href="#in-cantiere">In cantiere</a>
+  </nav>
+
+  <section id="musica" class="stanza" aria-labelledby="t-musica">
+    <div><h2 id="t-musica" tabindex="-1">Musica</h2>
+    <p class="segnaposto">Da scrivere: il testo di Giulio sulla musica.</p>
+    <ul id="brani"><li>Preludio in Do maggiore, J. S. Bach</li></ul></div>
+  </section>
+  <section id="mondi" class="stanza" aria-labelledby="t-mondi">
+    <div><h2 id="t-mondi" tabindex="-1">Mondi</h2>
+    <p class="segnaposto">Da scrivere: il testo di Giulio sui paesi in cui ha vissuto.</p></div>
+  </section>
+  <section id="pensieri" class="stanza" aria-labelledby="t-pensieri">
+    <div><h2 id="t-pensieri" tabindex="-1">Pensieri</h2>
+    <p class="segnaposto">Da aggiungere: i pensieri, con titolo e data.</p></div>
+  </section>
+  <section id="in-cantiere" class="stanza" aria-labelledby="t-cantiere">
+    <div><h2 id="t-cantiere" tabindex="-1">In cantiere</h2>
+    <p class="segnaposto">Da scrivere: il gioco, lo studio del cinese, gli altri progetti.</p></div>
+  </section>
+
+  <div id="comandi">
+    <button id="indietro" class="tasto" hidden>Indietro</button>
+    <button id="salta" class="tasto" hidden>Salta</button>
+    <a id="semplice" href="?semplice" onclick="this.href = '?semplice' + location.hash">Vai alle stanze senza 3D</a>
+  </div>
+  <button id="suono" aria-label="Suono" aria-pressed="true" hidden><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><path class="cassa" d="M4 11h4.5L14 6v16l-5.500-5H4z"/><path class="onde" d="M17.500 10.500a5 5 0 0 1 0 7M20.500 7.500a9.200 9.200 0 0 1 0 13"/><path class="barra" d="M18 10.500l7 7M25 10.500l-7 7"/></svg></button>
+</main>
+<script type="module" src="./sito.js" onerror="document.documentElement.className = 'semplice'"></script>
+</body>
+</html>
