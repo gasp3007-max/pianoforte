@@ -22,6 +22,7 @@
   <script>for (let n = 0, b = 0; n < 88; n++) { const nero = [1, 4, 6, 9, 11].includes(n % 12), t = document.createElement('i'); t.style.left = b / .52 + '%'; if (nero) t.className = 'nero'; else b++; document.getElementById('tastiera').append(t); }</script>
   <button id="invito" class="cerchio" aria-label="Apri il pianoforte" hidden></button>
 
+
   <button id="foglio"></button>
   <p id="dedica" aria-live="polite"></p>
 
@@ -49,7 +50,9 @@
   </section>
   <section id="in-cantiere" class="stanza" aria-labelledby="t-cantiere">
     <div><h2 id="t-cantiere" tabindex="-1">In cantiere</h2>
-    <p class="segnaposto">Da scrivere: il gioco, lo studio del cinese, gli altri progetti.</p></div>
+    <p class="segnaposto">Da scrivere: il gioco, lo studio del cinese, gli altri progetti.</p>
+    <input id="confine" type="range" min="0" max="100" value="51" aria-label="Quanta parte del pianoforte è finita" disabled>
+    <p id="lavoro" aria-live="polite"></p></div>
   </section>
 
   <div id="comandi">

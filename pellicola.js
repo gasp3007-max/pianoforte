@@ -28,6 +28,6 @@ export function creaPellicola(renderer, cam, telefono) {
     uniformi: u,
     misura(w, h) { const p = renderer.getPixelRatio(); rt.setSize(Math.round(w * p), Math.round(h * p)); u.punto.value.set(1 / w, 1 / h); },
     prepara(cose, mondo) { renderer.setRenderTarget(rt); const p = Promise.all(cose.map(o => renderer.compileAsync(o, cam, mondo))); renderer.setRenderTarget(null); return p; },       // prepara i materiali senza bloccare la pagina
-    disegna(mondo) { u.piani.value.set(cam.near, cam.far); renderer.setRenderTarget(rt); renderer.render(mondo, cam); renderer.setRenderTarget(null); renderer.render(foglio, niente); },
+    disegna(mondo, cantiere) { u.piani.value.set(cam.near, cam.far); renderer.setRenderTarget(rt); renderer.render(mondo, cam); if (cantiere?.disegno) cantiere.disegna(d => renderer.render(d, cam)); renderer.setRenderTarget(null); renderer.render(foglio, niente); },
   };
 }

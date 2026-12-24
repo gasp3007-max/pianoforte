@@ -1,0 +1,26 @@
+[
+ {
+  "id": "1-gioco",
+  "titolo": "Il gioco",
+  "vuoto": true,
+  "testo": [
+   "Da scrivere: il gioco che sto creando con Claude."
+  ]
+ },
+ {
+  "id": "2-cinese",
+  "titolo": "Il cinese",
+  "vuoto": true,
+  "testo": [
+   "Da scrivere: lo studio del cinese."
+  ]
+ },
+ {
+  "id": "3-sito",
+  "titolo": "Questo sito",
+  "vuoto": true,
+  "testo": [
+   "Da scrivere: come sto costruendo questo sito."
+  ]
+ }
+]

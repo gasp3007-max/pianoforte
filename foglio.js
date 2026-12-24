@@ -65,11 +65,11 @@ export function creaFoglio({ renderer, cam, brani, poco, folata, altezza, cambia
       if (nuovo) { nuovo = false; const i = POSTI.findIndex(q => sullo(w.set(...q))); if (i > 0) { posto = i; Object.assign(ora, copia(appoggio(POSTI[i]))); } }      // il primo posto che si vede da qui
       if (stato === 'altrove' && poi && (pausa -= dt) <= 0) arriva(); carta.svela(stato === 'altrove' ? 0 : svela);
       if (stato === 'altrove') { mano = 0; return; }
-      assesto += dt; const sopra = stato === 'terra' && posto === SGABELLO;
+      assesto += dt; const sopra = stato === 'terra' && posto === SGABELLO;      // arrivato sullo sgabello ci resta: non riparte da solo
       if (sopra) {                                                              // tocca il cuscino con un bordo, scivola un poco, dondola e si stende
         const a = appoggio(POSTI[SGABELLO]), s = poco.matches ? 0 : Math.exp(-assesto * 3.4); ora.pos.copy(a.pos).addScaledVector(striscia, -s); ora.giro.copy(a.giro).multiply(piano.setFromAxisAngle(GIU.set(.5, .86, 0), .17 * Math.sin(assesto * 8.5) * s * Math.min(1, assesto * 6)));
       }
-      if (stato === 'terra') { if (libero && !tenuto && !poco.matches) { attesa -= dt; if (attesa < 0 && (soffio > .45 || attesa < -9) || attesa < 9 && !sullo(ora.pos)) vola(); } }
+      if (stato === 'terra') { if (posto !== SGABELLO && libero && !tenuto && !poco.matches) { attesa -= dt; if (attesa < 0 && (soffio > .45 || attesa < -9) || attesa < 9 && !sullo(ora.pos)) vola(); } }
       else {
         gioco *= Math.exp(-dt * 1.1); const lieve = stato === 'vola' && gioco > .12;       // finche' ci si gioca resta in aria: la strada rallenta, e se stava scendendo risale
         k = poco.matches ? 1 : lieve && k > .55 ? Math.max(.55, k - dt * .22 * gioco) : Math.min(1, k + dt / dura * (lieve ? 1 - .8 * gioco : 1)); const e = stato === 'esce' ? k ** 1.7 : stato === 'vola' && entra ? 1 - (1 - k) ** 2.1 : morbido(k), meta = stato === 'sale' || stato === 'mano' ? inMano() : verso;

@@ -20,14 +20,14 @@ export function raggruppa(modello, { telefono = false } = {}) {
     for (const o of pezzi) { copie.push({ o, b, id: b.addInstance(forme.get(o.geometry)), m: new THREE.Matrix4().makeScale(0, 0, 0), v: true }); o.layers.set(NASCOSTO); }
     gruppi.push(b); insieme.add(b);
   }
-  function aggiorna() {                                     // vero se qualcosa si e' mosso: solo allora servono ombre nuove
+  function aggiorna() {                                     // vero se qualcosa si e' mosso: solo allora servono ombre nuove. I pezzi "leggeri" si muovono senza rifarle
     let mosso = false; modello.updateMatrixWorld();
     for (const c of copie) {
       let v = true; for (let p = c.o; p; p = p.parent) if (!p.visible) { v = false; break; }
       if (v !== c.v) { c.v = v; c.b.setVisibleAt(c.id, v); mosso = true; }
-      if (v && !c.m.equals(c.o.matrixWorld)) { c.m.copy(c.o.matrixWorld); c.b.setMatrixAt(c.id, c.m); mosso = true; }
+      if (v && !c.m.equals(c.o.matrixWorld)) { c.m.copy(c.o.matrixWorld); c.b.setMatrixAt(c.id, c.m); if (!c.o.userData.leggero) mosso = true; }
     }
     return mosso;
   }
-  return { insieme, gruppi, aggiorna };
+  return { insieme, gruppi, copie, aggiorna };
 }

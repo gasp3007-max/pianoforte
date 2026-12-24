@@ -20,12 +20,14 @@ export function creaVoce(audio, corde) {
     basi.set(n, { suono, inizio: Math.max(0, i / suono.sampleRate - .003) });
   }
   // il faro: "Industrial Switch 3" di Joseph Sardin, BigSoundBank.com, di pubblico dominio (CC0)
-  async function prepara() { prendi('suoni/faro.mp3').then(s => { rumori.faro = s; }, console.warn); for (const n of coda) { try { await carica(n); } catch (e) { console.warn(e); } if (n === coda[4]) for (const [nome, ...che] of [['posa', 'legno', 1], ['stacca', 'legno', 1.9], ['scorre', 'scorre', 1.3]]) rumori[nome] = await calcola(...che); } operaio.terminate(); }
+  // il metronomo: "Metronome at 120 bpm", sempre di Joseph Sardin (CC0). Otto colpi veri uno dopo l'altro, uno ogni quarto di secondo: tic, tac, tic, tac
+  let colpo = 0, primo = 0;
+  async function prepara() { prendi('suoni/faro.mp3').then(s => { rumori.faro = s; }, console.warn); prendi('suoni/metronomo.mp3').then(s => { const d = s.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .1) i++; primo = Math.max(0, i / s.sampleRate - .003); rumori.metronomo = s; }, console.warn); for (const n of coda) { try { await carica(n); } catch (e) { console.warn(e); } if (n === coda[4]) for (const [nome, ...che] of [['posa', 'legno', 1], ['stacca', 'legno', 1.9], ['scorre', 'scorre', 1.3]]) rumori[nome] = await calcola(...che); } operaio.terminate(); }
 
-  function metti(suono, { inizio = 0, passo = 1, forza, fra = 0, lato = 0, cupo = 0 }) {
+  function metti(suono, { inizio = 0, dura, passo = 1, forza, fra = 0, lato = 0, cupo = 0 }) {
     const ctx = audio.ctx; if (!ctx) return null; const quando = ctx.currentTime + fra, s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = suono; s.playbackRate.value = passo; g.gain.value = forza; p.pan.value = lato;
     let ultimo = s.connect(g); if (cupo) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cupo; f.Q.value = .3; ultimo = g.connect(f); }
-    ultimo.connect(p).connect(audio.uscita); s.start(quando, inizio); const v = { s, g, quando }; voci.add(v); s.onended = () => { voci.delete(v); p.disconnect(); };
+    ultimo.connect(p).connect(audio.uscita); s.start(quando, inizio, dura); const v = { s, g, quando }; voci.add(v); s.onended = () => { voci.delete(v); p.disconnect(); };
     if (voci.size > MASSIME) zitta([...voci].find(v => !v.zitta), 0, .03); return v;
   }
   function zitta(v, fra = 0, tempo = .075) { const ctx = audio.ctx; if (!ctx || !v || v.zitta) return; v.zitta = true; const q = Math.max(ctx.currentTime + fra, v.quando + .03); v.g.gain.setTargetAtTime(0, q, tempo); v.s.stop(q + tempo * 9); }
@@ -40,7 +42,7 @@ export function creaVoce(audio, corde) {
   // l'apertura: ogni rumore al suo istante (secondi dal clic). Vedi movimento.js
   const legno = (nome, forza, cupo) => fra => { if (rumori[nome]) metti(rumori[nome], { forza, fra, cupo }); }, breve = (n, forza, dura) => fra => smette(n, nota(n, forza, fra), fra + dura);
   const andata = [...ACCORDO.map(([n, t], i) => [t + .06, breve(n, i ? .5 : .56, 2.9)]), [1.02, legno('scorre', .1, 900)], [1.4, legno('stacca', .2, 1400)], [1.5, legno('scorre', .14, 1500)], [1.98, legno('posa', .34, 900)],
-    ...corde.slice(0, 3).map((c, i) => [ACCENSIONE(i), breve(c.nota, .5, 3.2)])];                 // la quarta, In cantiere, resta spenta e zitta
+    ...corde.map((c, i) => [ACCENSIONE(i), breve(c.nota, .5, 3.2)])];
   const ritorno = [[1.45, legno('stacca', .22, 1400)], [1.95, legno('scorre', .1, 900)], [1.04, legno('posa', .5, 1100)]], ANTICIPO = .1;
   return {
     prepara,
@@ -49,7 +51,8 @@ export function creaVoce(audio, corde) {
     // col destro giu' le note lasciate restano sospese; quando torna su si spengono tutte insieme
     pedale(nome, premuto, muto, fra = 0) { giu[nome] = premuto; if (nome === 'destro' && !premuto) { for (const [n, v] of sospese) smette(n, v, .05 + fra); sospese.clear(); } if (!muto) legno('posa', premuto ? .07 : .05, 500)(0); },
     carta() { legno('scorre', .1, 5200)(0); },                                // il fruscio del foglio
-    bussa() { legno('stacca', .3, 1800)(0); },                                // un dito sul legno
+    posa() { legno('stacca', .3, 1800)(0); },                                 // un oggetto che si appoggia sul legno
+    tic(fra, forte) { if (!rumori.metronomo) return; colpo = (colpo + 2) % 8; metti(rumori.metronomo, { inizio: primo + .25 * (colpo + (forte ? 0 : 1)), dura: .22, forza: .17, fra, lato: -.35 }); },      // ogni volta un colpo diverso: un meccanismo vero non batte mai due volte uguale
     faro(quale, acceso, fra = 0) { if (rumori.faro) metti(rumori.faro, { forza: acceso ? .8 - .2 * quale : .3, passo: acceso ? 1 - .07 * quale : .8, fra, lato: quale ? .3 : -.3, cupo: acceso ? 0 : 1800 }); },      // i fari della sala: il secondo e' un poco piu' grave; spegnendosi sono piu' sordi
     pizzica(n) { smette(n, nota(n, .6, 0), 2.5); },                           // una corda toccata da sola
     // da t0 a t1 della stessa apertura; svelto: quante volte piu' in fretta del tempo vero. Si guarda un po' avanti, cosi' il ritmo e' preciso anche se un fotogramma tarda
