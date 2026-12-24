@@ -242,7 +242,17 @@ async function avvia() {
     const paese = e => { const o = cose.sotto(e); return o ? PAESI.find(i => MONDO[i].cosa === o.id && i !== stanza) ?? -1 : -1; };
     const zona = (n, e) => !meta || inSala() || diNotte() || daVicino() ? -1 : n ? altrove() || e.pointerType === 'touch' ? -1 : corde.findIndex((c, i) => i !== CANTIERE && Math.abs(c.nota - n) <= ZONA) : cose.sotto(e) ? paese(e) : altrove() ? -1 : corda(e);                    // che stanza c'e' qui sotto, -1 nessuna
     function indica(i) { if (i === puntata) return; puntata = i; if (i >= 0) { colpita[i] = ora; trovate = true; } }
-    const suona = (id, n) => { if (dita.get(id) === n) return; if (dita.has(id)) lascia(dita.get(id)); dita.set(id, n); premi(n); if (!altrove() && !diNotte()) ascolta(n); };
+    const suona = (id, n) => { if (dita.get(id) === n) return; molla(id); dita.set(id, n); premi(n); if (!altrove() && !diNotte()) ascolta(n); };
+    const molla = id => { const n = dita.get(id); dita.delete(id); if (n && ![...dita.values()].includes(n)) lascia(n); };      // un tasto torna su quando non lo tiene piu' nessun dito
+    // un polpastrello e' piu' largo di un tasto, e appoggiandosi si sposta: col dito la zona di ogni tasto e' piu' piccola di quella che si vede
+    const bianco = () => { const [a] = schermo(punto.set(vista.lato - .0118, .75, davanti[0].z)), [b] = schermo(punto.set(vista.lato + .0118, .75, davanti[0].z)); return Math.abs(b - a); }, accanto = (e, dx) => tastoSotto({ clientX: e.clientX + dx, clientY: e.clientY });      // bianco: quanto e' largo un tasto bianco sullo schermo
+    function scivola(e, tenuto) {                                              // si passa al tasto vicino solo quando il dito ci sta ben dentro; con piu' dita giu' serve ancora di piu'
+      const n = tastoSotto(e); if (e.pointerType !== 'touch' || !n || n === tenuto) return n; const m = bianco() * (dita.size > 1 ? .24 : .17); return accanto(e, -m) === n && accanto(e, m) === n ? n : tenuto;
+    }
+    function appoggia(e) {                                                     // due dita vicine cadono spesso sullo stesso tasto: il secondo dito prende quello accanto, dalla sua parte
+      const n = tastoSotto(e); if (e.pointerType !== 'touch' || !n) return n; const gia = [...dita].find(([, k]) => k === n), altro = gia && tocchi.get(gia[0]); if (!altro) return n;
+      const lato = Math.sign(e.clientX - altro.x), passo = bianco() * .15; for (let i = 1; lato && i < 8; i++) { const k = accanto(e, lato * i * passo); if (k && k !== n) return [...dita.values()].includes(k) ? n : k; } return n;
+    }
     const tela = renderer.domElement;
     // ------------------------------------------------ girare attorno e avvicinarsi: si trascina tutto cio' che non e' un tasto; rotella o due dita per lo zoom
     const libere = new Map(), stringi = (a, b, x) => Math.min(b, Math.max(a, x)); let trascina = false; const diLato = x => stringi(-latoMassimo(cam.aspect), latoMassimo(cam.aspect), x);
@@ -269,8 +279,8 @@ async function avvia() {
     const tocchi = new Map();
     function pizzico(e) {
       const p = tocchi.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (tocchi.size !== 2 || !dita.size || !libera() || !fermo()) return;
-      const [[i, a], [j, b]] = tocchi, mosso = q => Math.hypot(q.x - q.x0, q.y - q.y0); if (piedi.has(i) || piedi.has(j) || Math.min(mosso(a), mosso(b)) < 8 || Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(a.x0 - b.x0, a.y0 - b.y0)) < 24) return;
-      for (const [id, q] of tocchi) { if (dita.has(id)) { lascia(dita.get(id)); dita.delete(id); } libere.set(id, { x: q.x, y: q.y }); } trascina = true; giu = null; indica(-1);
+      const [[i, a], [j, b]] = tocchi, suonano = dita.has(i) && dita.has(j) && daVicino(), mosso = q => Math.hypot(q.x - q.x0, q.y - q.y0); if (piedi.has(i) || piedi.has(j) || Math.min(mosso(a), mosso(b)) < (suonano ? 22 : 8) || Math.abs(Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(a.x0 - b.x0, a.y0 - b.y0)) < (suonano ? 64 : 24)) return;      // davanti alla tastiera due dita stanno suonando: lo zoom vuole un gesto largo
+      for (const [id, q] of tocchi) { molla(id); libere.set(id, { x: q.x, y: q.y }); } trascina = true; giu = null; indica(-1);
     }
     const cartaSotto = e => inSala() ? (scelto?.stato === 'davanti' || !tastoSotto(e)) && spartiti.sotto(e) : stanza < 0 && (foglio.inMano || !tastoSotto(e)) && foglio.sotto(e);      // un foglio sotto il dito: nel prato vero o falso, in sala quale
     tela.addEventListener('pointerdown', e => {
@@ -278,7 +288,7 @@ async function avvia() {
       giu = null; quiete = 0; if (e.button) return; if (!fermo()) { if (ora - partito > SALTO) { salta(); saltato = true; } return; }
       if (biglietto.sotto(e)) { biglietto.via(); return; }
       const carta = !dita.size && !libere.size && cartaSotto(e);
-      const n = carta ? 0 : tastoSotto(e) || quale(tocca(e)), i = carta ? -1 : zona(n, e), cosa = !n && !carta && libera() ? cose.sotto(e) : null; giu = { carta, stella: !n && !carta ? stellaSotto(e) : null, id: e.pointerId, x: e.clientX, y: e.clientY, n, i, gia: i >= 0 && i === puntata };
+      const n = carta ? 0 : appoggia(e) || quale(tocca(e)), i = carta ? -1 : zona(n, e), cosa = !n && !carta && libera() ? cose.sotto(e) : null; giu = { carta, stella: !n && !carta ? stellaSotto(e) : null, id: e.pointerId, x: e.clientX, y: e.clientY, n, i, gia: i >= 0 && i === puntata };
       const pedale = !n && !carta && !cosa && libera() && pedaleSotto(e); if (pedale) { giu = null; indica(-1); piedi.set(e.pointerId, pedale); pedali.premi(pedale); tela.setPointerCapture(e.pointerId); return; }
       if (n) { suona(e.pointerId, n); tela.setPointerCapture(e.pointerId); }
       else if (libera() && !dita.size) { if (!libere.size) trascina = false; libere.set(e.pointerId, { x: e.clientX, y: e.clientY }); tela.setPointerCapture(e.pointerId); if (libere.size > 1) { giu = null; indica(-1); return; } }
@@ -288,14 +298,14 @@ async function avvia() {
     const scia = new Map();                                                     // l'ultimo punto di ogni dito, per sapere quanto va svelto: passando accanto al foglio in volo lo spinge
     tela.addEventListener('pointermove', e => { pizzico(e);
       const p = scia.get(e.pointerId), dt = p ? (e.timeStamp - p.quando) / 1000 : 0; if (!p || dt > .12) scia.set(e.pointerId, { x: e.clientX, y: e.clientY, quando: e.timeStamp }); else if (dt > .006) { if (!inSala() && stanza < 0) foglio.soffia(e.clientX, e.clientY, (e.clientX - p.x) / dt, (e.clientY - p.y) / dt); scia.set(e.pointerId, { x: e.clientX, y: e.clientY, quando: e.timeStamp }); }
-      if (dita.has(e.pointerId)) { for (const p of e.getCoalescedEvents?.() ?? [e]) { const n = tastoSotto(p); if (n) { suona(e.pointerId, n); if (n !== giu?.n) { giu = null; indica(zona(n, e)); } } } return; }
+      if (dita.has(e.pointerId)) { for (const p of e.getCoalescedEvents?.() ?? [e]) { const n = scivola(p, dita.get(e.pointerId)); if (n) { suona(e.pointerId, n); if (n !== giu?.n) { giu = null; indica(zona(n, e)); } } } return; }
       if (sposta(e)) { if (e.pointerType === 'mouse') ultimo = e; return; }
       if (e.pointerType === 'mouse') { ultimo = e; if (!e.buttons) sopra = e; }                   // si guarda una volta sola per fotogramma, in passo()
     });
     let sulFoglio = false;
     function guarda() { const e = sopra; sopra = null; if (!e) return; if (!fermo()) { cursore.su(false); return; } if (biglietto.sotto(e)) { sulFoglio = false; indica(-1); cursore.su(true); return; } const carta = cartaSotto(e); if (inSala()) spartiti.sopra = carta || null; sulFoglio = !!carta; stella = stellaSotto(e); if (stella) { indica(-1); cursore.su(true); return; } if (carta) { indica(-1); cursore.su(true); return; } const n = tastoSotto(e), i = zona(n, e); indica(i); cursore.su(!!(n || i >= 0 || cose.sotto(e) || pedaleSotto(e) || ((!meta || inSala()) && !daVicino() && tocca(e)))); }
     tela.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { sopra = ultimo = stella = null; sulFoglio = false; if (spartiti) spartiti.sopra = null; indica(-1); cursore.su(false); } });
-    for (const fine of ['pointerup', 'pointercancel', 'lostpointercapture']) tela.addEventListener(fine, e => { scia.delete(e.pointerId); tocchi.delete(e.pointerId); libere.delete(e.pointerId); if (piedi.has(e.pointerId)) { pedali.lascia(piedi.get(e.pointerId)); piedi.delete(e.pointerId); } if (dita.has(e.pointerId)) { lascia(dita.get(e.pointerId)); dita.delete(e.pointerId); } });
+    for (const fine of ['pointerup', 'pointercancel', 'lostpointercapture']) tela.addEventListener(fine, e => { scia.delete(e.pointerId); tocchi.delete(e.pointerId); libere.delete(e.pointerId); if (piedi.has(e.pointerId)) { pedali.lascia(piedi.get(e.pointerId)); piedi.delete(e.pointerId); } molla(e.pointerId); });
     tela.addEventListener('pointerup', e => {
       const g = giu; giu = null; if (!g || g.id !== e.pointerId || !fermo() || Math.hypot(e.clientX - g.x, e.clientY - g.y) > 10) return;
       if (g.n && e.pointerType === 'touch' && !daVicino() && libera() && scelto?.stato !== 'davanti') { ingrandisci(1, e.clientX, e.clientY); avvicinato = true; return; }      // da qui un tasto e' largo quattro punti: il primo tocco porta davanti alla tastiera
