@@ -18,7 +18,6 @@
   <p id="senza">Il pianoforte in 3D qui non si può mostrare. Le stanze ci sono tutte.</p>
 
   <div id="scena" aria-hidden="true"></div>
-  <div id="ombra" aria-hidden="true"></div>
   <div id="attesa" role="progressbar" aria-label="Caricamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="tastiera"></div></div>
   <script>for (let n = 0, b = 0; n < 88; n++) { const nero = [1, 4, 6, 9, 11].includes(n % 12), t = document.createElement('i'); t.style.left = b / .52 + '%'; if (nero) t.className = 'nero'; else b++; document.getElementById('tastiera').append(t); }</script>
   <button id="invito" class="cerchio" aria-label="Apri il pianoforte" hidden></button>

@@ -3,12 +3,14 @@
 import * as THREE from 'three';
 
 const stringi = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a))), dolce = x => x * x * (3 - 2 * x);
-export const SCAMBIO = 2.75, INGRESSO = 6.65, TUTTO = 7.8, RITORNO = 1.55, FARI = [6.35, 6.68];     // quando il prato lascia il posto alla sala (tutto e' bianco); quando arrivano gli spartiti; quanto dura; quanto piu' svelto si torna; quando scattano i due fari
+export const SCAMBIO = 2.75, INGRESSO = 6.65, TUTTO = 7.8, RITORNO = 2.4, FARI = [6.35, 6.68];     // quando il prato lascia il posto alla sala (tutto e' bianco); quando arrivano gli spartiti; quanto dura; quanto piu' svelto si torna; quando scattano i due fari
+// quanto in fretta scorre il passaggio: poco piu' di tre secondi per ogni luogo. In sala rallenta alla fine, per lasciare un respiro tra i due fari
+export const svelto = (dove, p) => dove === 'limbo' ? 1.35 : dove !== 'sala' ? 2 : p < 6.2 ? 2.5 : 1.5;
 export function tempi(p) {
   return {
     cielo: dolce(stringi(0, 1.15, p)),                                        // il bianco scende dal cielo fino all'orizzonte...
     raggio: p <= .7 ? 1e5 : 260 * (.08 / 260) ** (1 - (1 - stringi(.7, 2.65, p)) ** 1.35),       // ...e da li' corre sull'erba verso il pianoforte: metri di prato rimasti
-    pianoforte: p <= 1.35 ? null : 2.78 * (1 - stringi(1.35, 3.2, p)),        // a che punto dell'apertura e' il pianoforte: si richiude mentre resta solo. null: non lo tocca
+    pianoforte: p <= 1 ? null : 2.78 * (1 - stringi(1, 3.4, p)),        // a che punto dell'apertura e' il pianoforte: si richiude mentre resta solo. null: non lo tocca
     bianco: dolce(stringi(.3, 2, p)),                                         // la luce diventa quella bianca del limbo
     palco: stringi(3.2, 4.8, p), muri: stringi(3.6, 5.4, p), tende: stringi(4.1, 5.5, p), poltrone: stringi(4, 6, p),
     sala: dolce(stringi(5.35, 6.25, p)),                                      // il bianco si abbassa: resta la penombra delle lampade...

@@ -9,10 +9,14 @@ const frena = x => 1 - (1 - x) ** 3;
 // La camera resta sempre in piano, a circa un metro da terra; il pianoforte sta a destra spostando l'obiettivo, non girando la camera.
 export const DA_LONTANO = { distanza: 5.1, angolo: 36, altezza: 1.0, destra: .378, orizzonte: .48 };
 export const DA_VICINO = { distanza: 3.0, angolo: 32, altezza: .9, destra: .348, orizzonte: .38 };
+export const DA_MONDO = { distanza: 4.4, angolo: 32, altezza: .9, destra: .36, orizzonte: .465 };       // nei paesi: come nelle immagini di Giulio, il pianoforte dentro il luogo
+export const DI_NOTTE = { distanza: 5.9, angolo: 32, altezza: .9, destra: .4, orizzonte: .72 };         // sotto le stelle: il pianoforte piccolo in basso, sopra quasi soltanto cielo
 export const CAMPO = 35;                                                      // gradi, in verticale
 const PERNO = [0, .02], MEZZO = .86;                                           // centro del pianoforte (x, z) e meta' del suo ingombro, in metri
-export function inquadra(s, aspetto) {
-  return sistema({ ...Object.fromEntries(Object.keys(DA_LONTANO).map(k => [k, DA_LONTANO[k] + (DA_VICINO[k] - DA_LONTANO[k]) * s])), distanza: DA_LONTANO.distanza * (DA_VICINO.distanza / DA_LONTANO.distanza) ** s }, aspetto);
+export const sottoLeStelle = aspetto => sistema(DI_NOTTE, aspetto);
+export function inquadra(s, aspetto, mondo = 0, altra = nelMondo) {
+  const v = sistema({ ...Object.fromEntries(Object.keys(DA_LONTANO).map(k => [k, DA_LONTANO[k] + (DA_VICINO[k] - DA_LONTANO[k]) * s])), distanza: DA_LONTANO.distanza * (DA_VICINO.distanza / DA_LONTANO.distanza) ** s }, aspetto); if (!mondo) return v;
+  const w = altra(aspetto), m = (a, b) => a.map((q, i) => q + (b[i] - q) * mondo); return { camera: m(v.camera, w.camera), guarda: v.guarda, sposta: m(v.sposta, w.sposta) };
 }
 export function sistema(v, aspetto) {                                          // da un'inquadratura alla posizione della camera, per lo schermo che c'e'
   let d = v.distanza;
@@ -23,6 +27,10 @@ export function sistema(v, aspetto) {                                          /
 }
 
 // dove l'utente porta la camera da li': un po' attorno (giro, alza: radianti) e vicino (zoom da 0 a 1), fino al posto di chi suona, sopra la tastiera
+// attorno c'e' una fotografia: ci si sposta meno, e piu' che girare si cammina di lato. Lo sguardo resta dov'e' la foto: segui dice quanto
+export const LIMITI_MONDO = { sinistra: -.17, destra: .22, su: .07, giu: -.03 };
+export const nelMondo = aspetto => sistema(aspetto < 1 ? { ...DA_MONDO, orizzonte: .5 } : DA_MONDO, aspetto);
+export const segui = (giro, aspetto) => aspetto < 1 ? 0 : Math.tan(giro) * (giro > 0 ? 1.2 : .5) / (2 * Math.tan(CAMPO * Math.PI / 360) * aspetto);
 export const LIMITI = { giro: .56, su: .24, giu: -.05};
 export const latoMassimo = aspetto => Math.min(.6, Math.max(.1, .7 - POSTO.distanza * Math.tan(CAMPO * Math.PI / 360) * aspetto));       // fin dove si scorre: l'ultimo tasto arriva al bordo dello schermo
 const TASTIERA = [.75, .34], POSTO = { distanza: .78, alto: .66 };            // altezza e profondita' dei tasti; quanto vicino e quanto dall'alto si arriva

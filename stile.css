@@ -24,19 +24,21 @@ main { padding: 0 var(--margine) 80px; }
 nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 1.5em 0 0; }
 nav a { padding: 8px 0; }
 .stanza { max-width: 36rem; padding-top: 72px; }
-html:not(.tre-d) :is(#scena, #ombra, #attesa, #comandi, #invito, #suono) { display: none; }
+html:not(.tre-d) :is(#scena, #attesa, #comandi, #invito, #suono) { display: none; }
 
-/* con il 3D: la scena occupa tutto, il resto ci sta sopra */
+/* con il 3D: la scena occupa tutto, il resto ci sta sopra. Niente si seleziona, e il dito tenuto premuto non apre menu */
+.tre-d, .tre-d * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.tre-d body { touch-action: none; overscroll-behavior: none; }
+#pensieri.aperta { touch-action: pan-y; }
 .tre-d body { height: 100dvh; overflow: hidden; }
 .tre-d main { padding: 0; }
 .tre-d #senza { display: none; }
-.tre-d header { position: fixed; z-index: 4; left: var(--margine); top: 24px; padding: 0; opacity: 0; visibility: hidden; transition: opacity .8s, visibility 0s .8s; }
-.tre-d[data-luogo="stanza"] header { opacity: 1; visibility: visible; transition: opacity .8s; }
-.tre-d h1 a { display: inline-block; padding: 10px 0; }
+.tre-d header { position: fixed; z-index: 4; left: calc(var(--margine) - 12px); top: max(12px, env(safe-area-inset-top)); padding: 0; opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }      /* il nome, piccolo, nell'angolo del prato */
+.tre-d:not(.carica, [data-mano], [data-limbo]):is([data-luogo="lontano"], [data-luogo="aperto"]) header { opacity: 1; visibility: visible; transition: opacity 1.2s; }
+.tre-d header a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 18px; color: rgb(255 255 255 / .85); text-shadow: 0 0 8px rgb(16 11 7 / .35); transition: color .3s; }
+.tre-d header a:hover { color: #fff; }
 #scena, #scena canvas { position: fixed; inset: 0; display: block; }
 #scena canvas { touch-action: none; }
-#ombra { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s; background: linear-gradient(90deg, rgb(16 11 7 / .88) 0, rgb(16 11 7 / .74) 34%, rgb(16 11 7 / 0) 62%); }
-[data-luogo="stanza"] #ombra { opacity: 1; }
 
 /* il caricamento copre tutto: una tastiera intera che si accende da sinistra a destra, poi la scena appare gia' pronta */
 #attesa { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: grid; place-items: center; background: var(--nero); visibility: hidden; opacity: 0; transition: opacity 1.5s .3s ease-in-out, visibility 0s 1.8s; }
@@ -55,7 +57,9 @@ html:not(.tre-d) :is(#scena, #ombra, #attesa, #comandi, #invito, #suono) { displ
 #comandi > * { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 300; line-height: 1.2; color: var(--velo); text-decoration: none; cursor: pointer; text-shadow: var(--alone); }
 #comandi > * { transition: color .3s, text-shadow .5s; }
 #comandi > :is(:hover, :focus-visible) { color: #fff; }
+#salta:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }      /* un tocco qualsiasi salta il passaggio; il pulsante e' per chi usa la tastiera */
 [data-limbo] #comandi > * { color: rgb(35 30 27 / .55); text-shadow: none; }      /* mentre attorno e' tutto bianco */
+[data-limbo] nav a { color: #fff; mix-blend-mode: difference; text-shadow: none; }      /* scuro sul bianco, chiaro sul nero del pianoforte */
 [data-limbo] #comandi > :hover { color: rgb(35 30 27); }
 #semplice { animation: compare .8s 5s both; }
 @keyframes compare { from { opacity: 0; visibility: hidden; } }
@@ -75,7 +79,7 @@ html:not(.tre-d) :is(#scena, #ombra, #attesa, #comandi, #invito, #suono) { displ
 #foglio { position: fixed; z-index: 4; left: calc(var(--margine) - 12px); top: 20px; min-height: 44px; padding: 0 12px; border: 0; background: rgb(23 17 12 / .8); font: inherit; font-size: 17px; color: var(--avorio); }
 #dedica { position: fixed; }
 :is(#foglio:not(:focus-visible), #dedica) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-:is([data-luogo="stanza"], [data-luogo="sala"]) #foglio, .carica #foglio, html:not(.tre-d) #foglio { display: none; }
+:is([data-luogo="sala"], [data-luogo="mondo"], [data-luogo="notte"]) #foglio, .carica #foglio, html:not(.tre-d) #foglio { display: none; }
 
 /* in sala i brani sono gli spartiti sul palco: il titolo compare sotto quello sfiorato. Lo stesso elenco si raggiunge con Tab */
 #titolo { position: fixed; left: 0; top: 0; z-index: 2; width: max-content; max-width: 80vw; translate: -50% 0; text-align: center; font-size: 17px; line-height: 1.35; color: rgb(255 255 255 / .82); pointer-events: none; opacity: 0; transition: opacity .35s; text-shadow: var(--alone); }
@@ -83,12 +87,25 @@ html:not(.tre-d) :is(#scena, #ombra, #attesa, #comandi, #invito, #suono) { displ
 #titolo.vivo { opacity: 1; }
 html:not(.tre-d) #titolo { display: none; }
 #brani { margin: 1em 0 0; padding: 0; list-style: none; }
-.tre-d[data-luogo="sala"] #musica { visibility: visible; opacity: 1; left: calc(var(--margine) - 12px); top: 20px; bottom: auto; width: auto; overflow: visible; transition: none; -webkit-mask: none; mask: none; pointer-events: none; }
-.tre-d[data-luogo="sala"] #musica > div { padding: 0; }
-.tre-d[data-luogo="sala"] #musica :is(h2, .segnaposto) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
-.tre-d #brani { margin: 0; }
-.tre-d #brani button { position: absolute; min-height: 44px; padding: 0 12px; border: 0; white-space: nowrap; background: rgb(23 17 12 / .8); font: inherit; font-size: 17px; color: var(--avorio); }
-.tre-d #brani button:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+/* con il 3D le stanze non hanno un riquadro: le parole restano nella pagina per chi la ascolta o la gira con Tab, ma non si vedono mai */
+.tre-d .stanza { position: fixed; z-index: 3; left: calc(var(--margine) - 12px); top: 20px; max-width: none; padding: 0; visibility: hidden; pointer-events: none; }
+:is(.tre-d[data-luogo="sala"] #musica, .tre-d[data-luogo="mondo"] #mondi, .tre-d[data-luogo="notte"] #pensieri) { visibility: visible; }
+.tre-d .stanza :is(h2, .segnaposto) { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+.tre-d :is(#brani, #stelle) { margin: 0; padding: 0; list-style: none; }
+.tre-d :is(#brani, #stelle) button { position: absolute; min-height: 44px; padding: 0 12px; border: 0; white-space: nowrap; background: rgb(23 17 12 / .8); font: inherit; font-size: 17px; color: var(--avorio); }
+.tre-d :is(#brani, #stelle) button:not(:focus-visible) { width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+
+/* i pensieri: nella pagina semplice uno sotto l'altro; di notte uno solo, scritto nel cielo, senza niente dietro */
+article { margin-top: 2.6em; }
+article:focus { outline: none; }
+h3 { margin: 0; font-size: clamp(25px, 2.5vw, 36px); font-weight: 200; line-height: 1.2; }
+time { display: block; margin: .35em 0 1.3em; font-size: 15px; opacity: .62; }
+article p + p { margin-top: 1em; }
+html:not(.tre-d) #stelle, .tre-d #pensieri article:not(.letto), .tre-d #pensieri:not(.aperta) article { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); visibility: hidden; }
+.tre-d #pensieri.aperta { left: 0; top: 0; height: 74vh; width: min(calc(var(--margine) + 34rem), 44vw); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; animation: affiora 1.1s .25s both; -webkit-mask: linear-gradient(transparent 70px, #000 110px calc(100% - 100px), transparent calc(100% - 64px)); mask: linear-gradient(transparent 70px, #000 110px calc(100% - 100px), transparent calc(100% - 64px)); }
+@keyframes affiora { from { opacity: 0; } }
+.tre-d #pensieri.aperta article { margin: 0; pointer-events: auto; text-shadow: 0 0 12px rgb(6 12 28 / .7); }
+.tre-d #pensieri.aperta > div { padding: 15vh 24px 14vh var(--margine); }
 
 /* il cursore e' un'immagine preparata da cursore.js */
 .col-mouse * { cursor: inherit !important; }
@@ -107,21 +124,19 @@ html:not(.tre-d) #titolo { display: none; }
 #suono[aria-pressed="true"] path { animation: pizzico 1.1s linear; }
 @keyframes pizzico { 0% { transform: scaleY(.01); } 10% { transform: scaleY(1.25); } 22% { transform: scaleY(-1.05); } 34% { transform: scaleY(1.1); } 46% { transform: scaleY(-.8); } 58% { transform: scaleY(.9); } 70% { transform: scaleY(-.4); } 84% { transform: scaleY(.85); } 100% { transform: scaleY(1); } }
 
-/* il nome di una stanza compare in cima alla sua corda solo quando si passa sui tasti giusti */
+/* il nome di una stanza, in cima alla sua corda: si legge quando le corde si accendono; col cursore poi sbiadisce e torna sfiorandola, col dito resta */
 .tre-d nav { display: block; margin: 0; }
 .tre-d nav a { position: fixed; left: 0; top: 0; z-index: 2; width: max-content; margin: -44px 0 0; padding: 0; translate: -50% 0; display: flex; align-items: center; min-height: 44px; white-space: nowrap; font-size: clamp(19px, 1.9vw, 27px); line-height: 1; text-decoration: none; color: rgb(255 255 255 / .82); opacity: 0; pointer-events: none; transition: opacity .3s, color .3s; text-shadow: var(--alone); }
 .tre-d nav a.scelta { opacity: 1; pointer-events: auto; }
 .tre-d nav a:hover { color: #fff; }
+.tre-d nav a.vista { opacity: .78; transition-duration: 1.1s; }
+.tre-d nav a.toccabile { pointer-events: auto; }
+@media (hover: none) { .tre-d nav a { justify-content: center; min-width: 60px; padding: 0 7px; } }
 .tre-d nav a.accenno { opacity: .8; transition-duration: .7s; }
 
-.tre-d .stanza { position: fixed; left: 0; top: 0; bottom: 0; z-index: 3; width: min(calc(var(--margine) + 34rem), 44vw); max-width: none; padding: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgb(239 233 220 / .3) transparent; visibility: hidden; opacity: 0; transition: opacity .35s, visibility 0s .35s; -webkit-mask: linear-gradient(transparent 70px, #000 110px calc(100% - 100px), transparent calc(100% - 64px)); mask: linear-gradient(transparent 70px, #000 110px calc(100% - 100px), transparent calc(100% - 64px)); }
-.tre-d .stanza > div { padding: 24vh 24px 120px var(--margine); }
-.tre-d .stanza.aperta { visibility: visible; opacity: 1; transition: opacity .8s .3s; }
-
 @media (max-aspect-ratio: 4/5) {
-  .tre-d .stanza { width: 100%; }
-  .tre-d .stanza > div { padding: 17vh var(--margine) 120px; }
-  #ombra { background: rgb(16 11 7 / .78); }
+  .tre-d #pensieri.aperta { width: 100%; height: 56dvh; }
+  .tre-d #pensieri.aperta > div { padding: 90px var(--margine) 100px; }
   .tre-d nav a { margin-top: -36px; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }

@@ -10,7 +10,7 @@ const SU = new THREE.Vector3(0, 1, 0), LATO = new THREE.Vector3(1, 0, 0), AVANTI
 
 export function creaSpartiti({ renderer, cam, brani, poco, altezza }) {
   const insieme = new THREE.Group(), vuota = bianca(), raggio = new THREE.Raycaster(), mira = new THREE.Vector2(), inverso = new THREE.Matrix4(), o = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(); insieme.name = 'spartiti';
-  const sotto = (x, z) => Math.max(0, altezza(x, z)), dritto = () => innerWidth < innerHeight; let tempo = 0, sopra = null, mosso = false, vicinanza = 0, visto = 1;
+  const sotto = (x, z) => Math.max(0, altezza(x, z)), dritto = () => innerWidth < innerHeight; let su = 0, via = false, mossoSu = false, tempo = 0, sopra = null, mosso = false, vicinanza = 0, visto = 1;
 
   const fogli = brani.slice(0, LARGHI.length).map((brano, i) => {
     const gruppo = new THREE.Group(), carte = [0, 1, 2].map(() => creaCarta({ largo: LARGO, alto: ALTO, colonne: 12, righe: 14 })), [sin, des, vola] = carte, cerniera = new THREE.Group(), giro = new THREE.Group();      // due pagine affiancate, piu' quella che si sta voltando
@@ -25,7 +25,7 @@ export function creaSpartiti({ renderer, cam, brani, poco, altezza }) {
   const doppio = f => f.brano.pagine.length > 1, mostra = f => { f.sin.stampa(0, f.pagine[f.coppia * 2] ?? vuota); f.des.stampa(0, f.pagine[f.coppia * 2 + 1] ?? vuota); };
   async function carica(f) { await Promise.all(f.brano.pagine.map(async (p, k) => { if (!f.pagine[k]) { const t = await pagina(renderer, p.immagine); if (f.stato === 'posato') t.dispose(); else f.pagine[k] = t; } })); if (!f.volta) mostra(f); }
   // sul leggio: aperto, con la piega al centro. Davanti agli occhi: le due pagine intere, o sul telefono dritto quella che si sta suonando
-  const alLeggio = f => { const p = copia(SUL_LEGGIO); if (doppio(f)) p.pos.x -= LARGO / 2; return p; };
+  const alLeggio = f => { const p = copia(SUL_LEGGIO); p.pos.y += su; if (doppio(f)) p.pos.x -= LARGO / 2; return p; };
   function inMano(f) {
     const W = innerWidth, H = innerHeight, n = doppio(f) ? 2 : 1, r = LARGO / ALTO, h = dritto() ? Math.min(H * .62, W * .94 / r) : Math.min(H - 96, W * .8 / (r * n)), l = h * r;
     return davanti(cam, { x: dritto() ? W / 2 - (n > 1 ? l * f.scorri : 0) : W / 2 - (n > 1 ? l / 2 : 0), y: dritto() ? H * .44 : H / 2 - 8, h }, ALTO, 0);
@@ -37,10 +37,12 @@ export function creaSpartiti({ renderer, cam, brani, poco, altezza }) {
     insieme, pronto, fogli, posti,
     get mosso() { return mosso; }, get sopra() { return sopra; }, set sopra(f) { sopra = f; }, get mano() { return Math.max(0, ...fogli.map(f => f.mano)); }, get leggio() { return fogli.some(f => f.stato === 'leggio' || f.stato === 'davanti' || f.stato === 'posato' && f.k < .45 && f.prima && f.prima !== 'posato'); },
     scegli(f, fatto) { f.coppia = 0; f.attuale = 0; vai(f, 'leggio', 1.9, fatto); carica(f).catch(e => console.warn('spartito:', e)); },
+    solleva(k, nascosto = false) { if (k !== su || nascosto !== via) mossoSu = true; su = k; via = nascosto; },      // il pannello sale, e lo spartito appoggiato al leggio sale con lui
     leggi(f) { vai(f, 'davanti', .9); }, riponi(f) { vai(f, 'leggio', .9); }, posa(f) { vai(f, 'posato', 2.8); },
     volta(f, n) { f.attuale = n; const c = n >> 1; if (c === f.coppia) return; f.coppia = c; if (poco.matches) { mostra(f); return; } f.volta = 0; f.vola.stampa(0, f.pagine[c * 2 - 1] ?? vuota); f.vola.stampa(1, f.pagine[c * 2] ?? vuota); f.des.stampa(0, f.pagine[c * 2 + 1] ?? vuota); },
     // la sala e' appena nata: gli spartiti scendono dall'alto, uno dopo l'altro
-    arrivano() { for (const f of fogli) { f.ora = copia(f.casa); f.ora.pos.x += (f.i % 2 ? -.25 : .2); f.ora.pos.y += 1.7 + .35 * (f.i % 3); f.ora.pos.z -= .15; f.ora.giro.multiply(q.setFromAxisAngle(LATO, .9 + .3 * (f.i % 2))).multiply(q.setFromAxisAngle(SU, 1.1 - .7 * (f.i % 3))); vai(f, 'posato', 2.7 + .2 * f.i); f.prima = 'posato'; f.cade = true; f.apre = f.mano = 0; } },
+    arrivano() { for (const f of fogli) { if (f.stato !== 'posato') continue;      // quello che sta suonando resta sul leggio
+      f.ora = copia(f.casa); f.ora.pos.x += (f.i % 2 ? -.25 : .2); f.ora.pos.y += 1.7 + .35 * (f.i % 3); f.ora.pos.z -= .15; f.ora.giro.multiply(q.setFromAxisAngle(LATO, .9 + .3 * (f.i % 2))).multiply(q.setFromAxisAngle(SU, 1.1 - .7 * (f.i % 3))); vai(f, 'posato', 2.1 + .15 * f.i); f.prima = 'posato'; f.cade = true; f.apre = f.mano = 0; } },
     svela(k) { insieme.visible = k > .004; if (k === visto) return; visto = k; for (const f of fogli) for (const c of [f.sin, f.des, f.vola]) for (const m of c.facce) m.material.opacity = k; },
     // il foglio sotto il dito, o niente
     sotto(e) {
@@ -56,8 +58,8 @@ export function creaSpartiti({ renderer, cam, brani, poco, altezza }) {
     passo(dt, { vicino }) {
       tempo += dt; vicinanza = vicino; mosso = false; const insegue = (a, b, v) => poco.matches ? b : Math.abs(b - a) < 1e-4 ? b : a + (b - a) * (1 - Math.exp(-dt * v));
       for (const f of fogli) {
-        const primo = !f.disegnato, alza = insegue(f.alza, f === sopra && f.stato === 'posato' && f.k === 0 ? 1 : 0, 7); let onda = .06, muove = primo || alza !== f.alza || f.volta !== null; f.alza = alza;
-        const inVolo = f.da !== null; if (inVolo) {
+        const primo = !f.disegnato, alza = insegue(f.alza, f === sopra && f.stato === 'posato' && f.k === 0 ? 1 : 0, 7); let onda = .06, muove = primo || mossoSu && f.stato === 'leggio' || alza !== f.alza || f.volta !== null; f.alza = alza;
+        const inVolo = f.da !== null, sparito = via && f.stato === 'leggio' && !inVolo; if (sparito !== !!f.sparito) { f.sparito = sparito; f.gruppo.visible = !sparito; mosso = true; } if (inVolo) {
           muove = true; f.k = poco.matches ? 1 : Math.min(1, f.k + dt / f.dura); const k = f.k, e = f.cade ? 1 - (1 - k) ** 1.7 : morbido(k), b = meta(f), arco = Math.sin(Math.PI * k), lungo = f.cade ? 0 : f.stato === 'davanti' || f.prima === 'davanti' ? .04 : .2; onda = .06 + .5 * arco;
           f.ora.pos.lerpVectors(f.da.pos, b.pos, e); f.ora.pos.y += arco * lungo; f.ora.pos.z += arco * lungo * 1.4; f.ora.giro.slerpQuaternions(f.da.giro, b.giro, e); f.ora.scala = f.da.scala + (b.scala - f.da.scala) * e;
           if (f.cade) { const s = (1 - k) ** 1.2 * Math.min(1, k / .15), a = k * 9.5 + f.i * 1.7; f.ora.pos.x += .13 * s * Math.sin(a); f.ora.pos.y += .035 * s * Math.cos(2 * a); f.ora.giro.premultiply(q.setFromAxisAngle(AVANTI, -.42 * s * Math.cos(a))); }      // cade come cade la carta: dondola da una parte e dall'altra, sempre meno
@@ -78,6 +80,7 @@ export function creaSpartiti({ renderer, cam, brani, poco, altezza }) {
         if (f.stato === 'posato' || f.prima === 'posato' && inVolo) f.sin.appoggia(f.gruppo.position, f.gruppo.quaternion, sotto);
         for (const c of [f.sin, f.des]) c.illumina(f.mano, f.bianco); if (f.mano < 1) for (const c of [f.sin, f.des]) for (const m of c.facce) m.material.emissiveIntensity = Math.max(m.material.emissiveIntensity, .05 * (f.stato === 'leggio' ? 1 : 0));
       }
+      mossoSu = false;
     },
   };
 }

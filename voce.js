@@ -40,7 +40,7 @@ export function creaVoce(audio, corde) {
   // l'apertura: ogni rumore al suo istante (secondi dal clic). Vedi movimento.js
   const legno = (nome, forza, cupo) => fra => { if (rumori[nome]) metti(rumori[nome], { forza, fra, cupo }); }, breve = (n, forza, dura) => fra => smette(n, nota(n, forza, fra), fra + dura);
   const andata = [...ACCORDO.map(([n, t], i) => [t + .06, breve(n, i ? .5 : .56, 2.9)]), [1.02, legno('scorre', .1, 900)], [1.4, legno('stacca', .2, 1400)], [1.5, legno('scorre', .14, 1500)], [1.98, legno('posa', .34, 900)],
-    ...corde.map((c, i) => [ACCENSIONE(i), breve(c.nota, .5, 3.2)])];
+    ...corde.slice(0, 3).map((c, i) => [ACCENSIONE(i), breve(c.nota, .5, 3.2)])];                 // la quarta, In cantiere, resta spenta e zitta
   const ritorno = [[1.45, legno('stacca', .22, 1400)], [1.95, legno('scorre', .1, 900)], [1.04, legno('posa', .5, 1100)]], ANTICIPO = .1;
   return {
     prepara,

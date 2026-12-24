@@ -22,7 +22,7 @@ function striscia(renderer, telefono, caso) {
 }
 
 let foto = null;                                                              // la striscia si disegna una volta sola, anche se il telefono si gira
-export function creaCiuffi({ ampio, renderer, u, telefono, camere, vento, parti: { COMUNI, ARIA, TERRA, FOSCHIA, RITIRO } }) {
+export function creaCiuffi({ ampio, renderer, u, telefono, camere, vento, parti: { COMUNI, ARIA, TERRA, RITIRO, VERSO_NOTTE } }) {
   let seme = 11; const caso = () => { seme = seme * 1664525 + 1013904223 >>> 0; return seme / 4294967296; };
   foto ??= striscia(renderer, telefono, caso);
   const [occhio, dopo] = camere, verso = Math.atan2(-occhio[0], -occhio[2]), quanti = telefono ? 5500 : 9000, lista = [];
@@ -48,12 +48,12 @@ export function creaCiuffi({ ampio, renderer, u, telefono, camere, vento, parti:
         float pieno = smoothstep(0., .55, resto); velo = mix(limbo(vec3(w.x, 0., w.z), normalize(via)), velo, pieno); foschiaQui = mix(1., foschiaQui, pieno);
         gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
       }`,
-    fragmentShader: `uniform sampler2D fili; varying vec2 q; varying vec3 verde, velo; varying float secco, luce, foschiaQui; ${TERRA.match(/const vec3 PAGLIA[^;]*;/)[0]}
+    fragmentShader: `uniform sampler2D fili; varying vec2 q; varying vec3 verde, velo; varying float secco, luce, foschiaQui; ${VERSO_NOTTE} ${TERRA.match(/const vec3 PAGLIA[^;]*;/)[0]}
       void main() {
         vec4 f = texture2D(fili, q); vec2 s = vec2(textureSize(fili, 0)), dx = dFdx(q) * s, dy = dFdy(q) * s; float rimpicciolita = max(0., .5 * log2(max(dot(dx, dx), dot(dy, dy))));
         float a = f.a * (1. + rimpicciolita * .28); a = clamp((a - .5) / max(fwidth(a), .001) + .5, 0., 1.); if (a < .02) discard;      // da lontano i fili sottili sparirebbero: si tengono pieni
         vec3 k = f.rgb / max(f.a, .01), punta = mix(verde, PAGLIA * (.55 + .5 * k.b), clamp(secco + (k.g - .5) * .55, 0., 1.) * (.35 + .65 * smoothstep(.1, .8, q.y)));
-        vec3 c = mix(FONDO, punta, clamp(k.r * 1.7 - .06, .04, 1.4)) * luce; gl_FragColor = vec4(mix(c, velo, foschiaQui), a);
+        vec3 c = mix(FONDO, punta, clamp(k.r * 1.7 - .06, .04, 1.4)) * luce; gl_FragColor = vec4(mix(dinotte(c), velo, foschiaQui), a);
       }` }));
   m.frustumCulled = false; m.name = 'ciuffi'; return m;
 }
