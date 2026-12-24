@@ -3,6 +3,7 @@
 import { tasto } from './brani.js';
 
 export const DEDICHE = [
+  { id: 'porz-goret', brano: 'Porz Goret, Yann Tiersen', note: 'Bb4 Cb5 Bb4 Gb4 F4 Eb5 Ab4', testo: '[la mia dedica]' },
   { id: 'preludio', brano: 'Preludio in Do maggiore, J. S. Bach', note: 'C4 E4 G4 C5 E5 G4 C5 E5', testo: '[la mia dedica]' },
 ];
 

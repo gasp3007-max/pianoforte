@@ -10,7 +10,9 @@ export function creaFoglio({ renderer, cam, brani, poco, folata, altezza, cambia
   const carta = creaCarta({ largo: LARGO, alto: ALTO }), insieme = carta.insieme; insieme.name = 'foglio';
   const vuota = bianca(); POSTI[SGABELLO] = riposa(POSTI[SGABELLO], altezza);
   const stampe = new Map(); let quale = Math.floor(Math.random() * brani.length), pagine = [], poi = null;      // stampe: le pagine caricate, per brano; poi: il prossimo brano, quando e' pronto
-  function carica(i) { if (!stampe.has(i)) { const l = Promise.all(brani[i].pagine.map(q => immagine(renderer, q.immagine))); stampe.set(i, l); l.catch(() => stampe.delete(i)); } return stampe.get(i); }
+  function carica(i) { if (!stampe.has(i)) { const l = Promise.all(brani[i].pagine.slice(0, 2).map(q => immagine(renderer, q.immagine))); stampe.set(i, l); l.catch(() => stampe.delete(i)); } return stampe.get(i); }
+  // le pagine dopo la seconda servono solo a chi raccoglie il foglio
+  function resto() { const l = pagine, i = quale; brani[i].pagine.forEach((q, n) => { if (n < 2 || l[n]) return; immagine(renderer, q.immagine).then(t => { if (l !== pagine || l[n]) { t.dispose(); return; } l[n] = t; if (pagina === n) carta.stampa(n % 2, t); }, e => console.warn('spartito:', e)); }); }
   function stampa([i, l]) { if (i !== quale) { stampe.delete(quale); for (const t of pagine) t.dispose(); } quale = i; pagine = l; carta.stampa(0, l[0]); carta.stampa(1, l[1] ?? vuota); }      // in memoria resta un brano solo, piu' quello che arriva
   const pronto = carica(quale).then(l => { stampa([quale, l]); insieme.visible = true; });
 
@@ -42,7 +44,7 @@ export function creaFoglio({ renderer, cam, brani, poco, folata, altezza, cambia
   return {
     insieme, pronto,
     get inMano() { return stato === 'mano' || stato === 'sale'; }, get mano() { return mano; }, get stato() { return { stato, posto, k, pagina, attesa, quale }; }, get brano() { return brani[quale]; },
-    raccogli(fatto) { if (!insieme.visible || stato === 'mano' || stato === 'sale' || stato === 'altrove') return false; da = copia(ora); k = 0; dura = 1.35; stato = 'sale'; if (pagina) { stampa([quale, pagine]); pagina = volta = 0; } avanti = fatto; return true; },
+    raccogli(fatto) { if (!insieme.visible || stato === 'mano' || stato === 'sale' || stato === 'altrove') return false; da = copia(ora); k = 0; dura = 1.35; stato = 'sale'; if (pagina) { stampa([quale, pagine]); pagina = volta = 0; } avanti = fatto; resto(); return true; },
     lascia() { if (stato !== 'mano' && stato !== 'sale') return; avanti = null; da = copia(ora); verso = fuori(1, 1.6); k = 0; dura = 2; stato = poco.matches ? 'altrove' : 'esce'; poi = null; const i = (quale + 1) % brani.length; carica(i).then(l => { poi = [i, l]; }, () => { poi = [quale, pagine]; }); },
     volta(n) { if (pagine[n]) carta.stampa(n % 2, pagine[n]); pagina = n; },                 // due facce bastano per quante pagine si vuole: quella nascosta diventa la prossima
     vola: () => { if (stato === 'terra') vola(); },

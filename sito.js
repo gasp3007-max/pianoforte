@@ -101,7 +101,7 @@ async function avvia() {
     const pannello = centro(modello.getObjectByName('frontale')), davanti = corde.map(c => { const b = new THREE.Box3().setFromObject(pezzo[c.nota]); return b.getCenter(new THREE.Vector3()).setY(b.max.y).setZ(b.max.z - .03); });
 
     // lo spartito nel prato e il brano che il pianoforte suona da solo
-    const altezza = creaSuperficie(['sgabello_cuscino', 'sgabello_bottoni'].map(n => modello.getObjectByName(n))), foglio = creaFoglio({ renderer, cam, brani: BRANI, poco, altezza, folata: prato.folata, cambiato: () => scrivi() }); foglio.pronto.catch(e => console.warn('spartito:', e)); prato.insieme.add(foglio.insieme);
+    const altezza = creaSuperficie(['sgabello_cuscino', 'sgabello_bottoni'].map(n => modello.getObjectByName(n))), foglio = creaFoglio({ renderer, cam, brani: BRANI.filter(b => b.prato), poco, altezza, folata: prato.folata, cambiato: () => scrivi() }); foglio.pronto.catch(e => console.warn('spartito:', e)); prato.insieme.add(foglio.insieme);
     const esecutore = creaEsecutore({ audio, tasti, voce, pedali, volta: n => { if (scelto) spartiti.volta(scelto, n); else foglio.volta(n); voce.carta(); }, finito: () => { if (scelto) finito(); else posaFoglio(); } });
     // le melodie nascoste: chi suona le prime note di un brano riceve una dedica
     const orecchio = creaOrecchio(), biglietto = creaBiglietto({ renderer, cam, poco, arrivato: d => { voce.carta(); $('dedica').textContent = d.testo ?? d.descrizione ?? ''; }, andato: () => { voce.carta(); $('dedica').textContent = ''; } }); mondo.add(biglietto.insieme);
